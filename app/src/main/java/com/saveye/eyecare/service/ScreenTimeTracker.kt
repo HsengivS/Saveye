@@ -21,28 +21,18 @@ class ScreenTimeTracker(private val context: Context) {
 
         val events = usageStatsManager.queryEvents(sinceMillis, System.currentTimeMillis())
         val event = UsageEvents.Event()
-        var lastForegroundStart: Long? = null
-        var totalForegroundMillis = 0L
+        val parsedEvents = mutableListOf<ForegroundEvent>()
 
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
             when (event.eventType) {
-                UsageEvents.Event.MOVE_TO_FOREGROUND -> {
-                    if (lastForegroundStart == null) {
-                        lastForegroundStart = event.timeStamp
-                    }
-                }
-                UsageEvents.Event.MOVE_TO_BACKGROUND -> {
-                    lastForegroundStart?.let { start ->
-                        totalForegroundMillis += event.timeStamp - start
-                    }
-                    lastForegroundStart = null
-                }
+                UsageEvents.Event.MOVE_TO_FOREGROUND ->
+                    parsedEvents += ForegroundEvent(ForegroundEventType.FOREGROUND, event.timeStamp)
+                UsageEvents.Event.MOVE_TO_BACKGROUND ->
+                    parsedEvents += ForegroundEvent(ForegroundEventType.BACKGROUND, event.timeStamp)
             }
         }
-        lastForegroundStart?.let { start ->
-            totalForegroundMillis += System.currentTimeMillis() - start
-        }
-        return totalForegroundMillis
+
+        return ForegroundTimeCalculator.accumulate(parsedEvents, System.currentTimeMillis())
     }
 }
