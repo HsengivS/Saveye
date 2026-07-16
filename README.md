@@ -4,6 +4,8 @@ Offline-first Android app that nudges users to follow the 20-20-20 rule: every 2
 minutes of screen time, take a 20-second break and look 20 feet away. No network/API
 calls — purely local, backed by Room.
 
+New here? See [`quickstart.md`](quickstart.md) for installation and first-run steps.
+
 ## Stack
 
 - Jetpack Compose (Material 3) UI
